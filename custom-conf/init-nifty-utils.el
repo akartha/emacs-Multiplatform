@@ -345,6 +345,12 @@ With PREFIX - load the latest xkcd cartoon"
                                                       (interactive)
                                                       (switch-to-buffer(get-buffer-create "*scratch-org*"))
                                                       (org-mode))))
+;; Switch to MD scratch buffer
+(define-key ak-map "6" '("Switch to org scratch" . (lambda ()
+                                                      "Switch to org-mode scratch buffer"
+                                                      (interactive)
+                                                      (switch-to-buffer(get-buffer-create "*scratch-md*"))
+                                                      (markdown-mode))))
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 ;; Use avy to jump from cell to cell in orgmode table ;;
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;

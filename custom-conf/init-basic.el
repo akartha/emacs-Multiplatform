@@ -299,6 +299,9 @@
 (use-package magit
   :ensure t
   :after transient
+  :init 
+  (require 'hi-lock)
+
   :config
   (setq magit-push-always-verify nil
         git-commit-summary-max-length 50)

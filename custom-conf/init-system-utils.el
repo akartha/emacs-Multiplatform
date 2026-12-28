@@ -16,8 +16,8 @@
   (doom-modeline-time-analogue-clock t)
   (doom-modeline-battery t)
   (doom-modeline-highlight-modified-buffer-name t)
-  (doom-modeline-enable-word-count t))
-  ;; (doom-modeline-continuous-word-count-modes '(markdown-mode gfm-mode org-mode)))
+  (doom-modeline-enable-word-count t)
+  (doom-modeline-continuous-word-count-modes '(markdown-mode gfm-mode org-mode)))
 
 
 ;;;;;;;;;;;;;;;;
@@ -334,57 +334,35 @@
   :ensure t
   :demand t
   :config
-  ;; below is from https://github.com/minad/consult/wiki
-   (defun +orderless--consult-suffix ()
-    "Regexp which matches the end of string with Consult tofu support."
+  ;; Consult tofu suffix support and dispatchers
+  (defun +orderless--consult-suffix ()
     (if (and (boundp 'consult--tofu-char) (boundp 'consult--tofu-range))
-        (format "[%c-%c]*$"
-                consult--tofu-char
-                (+ consult--tofu-char consult--tofu-range -1))
+        (format "[%c-%c]*$" consult--tofu-char (+ consult--tofu-char consult--tofu-range -1))
       "$"))
 
-  ;; Recognizes the following patterns:
-  ;; * .ext (file extension)
-  ;; * regexp$ (regexp matching at end)
   (defun +orderless-consult-dispatch (word _index _total)
     (cond
-     ;; Ensure that $ works with Consult commands, which add disambiguation suffixes
      ((string-suffix-p "$" word)
       `(orderless-regexp . ,(concat (substring word 0 -1) (+orderless--consult-suffix))))
-     ;; File extensions
-     ((and (or minibuffer-completing-file-name
-               (derived-mode-p 'eshell-mode))
+     ((and (or minibuffer-completing-file-name (derived-mode-p 'eshell-mode))
            (string-match-p "\\`\\.." word))
       `(orderless-regexp . ,(concat "\\." (substring word 1) (+orderless--consult-suffix))))))
 
-  ;; Define orderless style with initialism by default
   (orderless-define-completion-style +orderless-with-initialism
     (orderless-matching-styles '(orderless-initialism orderless-literal orderless-regexp)))
-  
-  ;; :init
-  ;; ;; Configure a custom style dispatcher (see the Consult wiki)
-  ;; ;; (setq orderless-style-dispatchers '(+orderless-dispatch)
-  ;; ;;       orderless-component-separator #'orderless-escapable-split-on-space)
-  ;; (setq completion-styles '(orderless basic)
-  ;;       completion-category-defaults nil
-  ;;       completion-category-overrides '((file (styles orderless basic partial-completion)))))
+
   (setq completion-styles '(orderless partial-completion basic)
         completion-category-defaults nil
-        ;;; Enable partial-completion for files.
-        ;;; Either give orderless precedence or partial-completion.
-        ;;; Note that completion-category-overrides is not really an override,
-        ;;; but rather prepended to the default completion-styles.
-        completion-category-overrides '((file (styles orderless partial-completion)) ;; orderless is tried first
-        ;; completion-category-overrides '((file (styles partial-completion)) ;; partial-completion is tried first
-                                        ;; enable initialism by default for symbols
+        completion-category-overrides '((file (styles orderless partial-completion))
                                         (command (styles +orderless-with-initialism))
                                         (variable (styles +orderless-with-initialism))
                                         (symbol (styles +orderless-with-initialism))
                                         (eglot (styles orderless))
                                         (eglot-capf (styles orderless)))
-        orderless-component-separator #'orderless-escapable-split-on-space ;; allow escaping space with backslash!
+        orderless-component-separator #'orderless-escapable-split
         orderless-style-dispatchers (list #'+orderless-consult-dispatch
                                           #'orderless-affix-dispatch)))
+
  
 ;;;;;;;;;;;;;;;;;;;
 ;; ** Marginalia ;;
@@ -511,7 +489,7 @@
                      (projects  . 10)))
   (dashboard-icon-type 'nerd-icons)
   (dashboard-set-heading-icons t)
-  ;; (dashboard-center-content t)
+  (dashboard-center-content t)
   (dashboard-set-file-icons t)
   (dashboard-set-navigator nil)
   (dashboard-week-agenda t)
@@ -809,7 +787,7 @@
 (define-key global-map [remap backward-page] #'logos-backward-page-dwim)
 
 (use-package ekg
- :ensure t
+ :ensure (:build (:not elpaca-check-version))
  :bind (([f12] . ekg-capture))
  :config
  (require 'ekg-auto-save)
