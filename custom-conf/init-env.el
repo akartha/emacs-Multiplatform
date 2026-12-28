@@ -94,4 +94,6 @@ Does not work with mac- so I have a package for that"
 ;;             #'frame-hide-title-bar-when-maximized)
 
 
+(setq warning-inhibit-types '((files missing-lexbind-cookie)))
+
 (provide 'init-env)
