@@ -35,6 +35,8 @@
 (if ak/generic-windows-p
     (elpaca-no-symlink-mode))
 
+(add-to-list 'elpaca-ignored-dependencies 'compat)
+
 (require 'init-basic)
 
 (when (window-system)
